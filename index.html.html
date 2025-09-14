@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>𝓠丶𝓚𝓱𝓪́𝓷𝓱 ☃</title>
+  <style>
+    body {
+      margin:0;
+      font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+      height:100vh;
+      overflow:hidden;
+      background:black;
+      color:white;
+      display:flex;
+      justify-content:center;
+      align-items:flex-start;
+      position:relative;
+    }
+
+    :root {
+      --blue:#00bfff;
+      --blue2:#00d0ff;
+    }
+
+    /* canvas nền sao */
+    #stars {
+      position:fixed;
+      top:0;left:0;
+      width:100%;height:100%;
+      z-index:0;
+    }
+
+    /* Hamburger */
+    .hamburger {
+      position:fixed;
+      top:15px;
+      right:20px;
+      cursor:pointer;
+      z-index:9999;
+    }
+    .hamburger div {
+      width:28px;
+      height:3px;
+      background-color:white;
+      margin:5px 0;
+      border-radius:2px;
+    }
+
+    .hamburger-menu {
+      position:fixed;
+      top:60px;
+      right:20px;
+      background-color:rgba(0,0,0,0.95);
+      border:2px solid white;
+      border-radius:10px;
+      padding:10px;
+      display:none;
+      flex-direction:column;
+      z-index:9998;
+      min-width:140px;
+    }
+    .hamburger-menu button {
+      background:transparent;
+      color:white;
+      border:none;
+      padding:10px;
+      text-align:left;
+      font-size:15px;
+      cursor:pointer;
+      margin-bottom:6px;
+    }
+    .hamburger-menu button:hover {
+      background-color:rgba(255,255,255,0.1);
+    }
+
+    /* App Setting */
+    .app {
+      display:flex;
+      width:95%;
+      max-width:850px;
+      height:85vh;
+      border-radius:14px;
+      border:2px solid var(--blue);
+      background:rgba(12,12,15,0.92);
+      box-shadow:0 0 18px var(--blue),0 0 28px var(--blue2);
+      z-index:10;
+      overflow:hidden;
+      margin-top:60px; /* hạ xuống dưới hamburger */
+    }
+
+    /* Sidebar menu */
+    .sidebar {
+      width:110px; /* ✅ Thu gọn */
+      border-right:2px solid var(--blue);
+      display:flex;
+      flex-direction:column;
+      padding:8px 6px;
+      background-color:#111;
+      user-select:none;
+      overflow-y:auto;
+    }
+    .menu-title {
+      font-size:15px;
+      font-weight:bold;
+      margin-bottom:14px;
+      text-align:center;
+      padding:5px 5px;
+      color:white;
+      border:2px solid var(--blue);
+      border-radius:10px;
+      animation: blueGlow 2s infinite alternate;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    @keyframes blueGlow {
+      0%   { box-shadow:0 0 6px var(--blue); }
+      50%  { box-shadow:0 0 12px var(--blue2); }
+      100% { box-shadow:0 0 6px var(--blue); }
+    }
+
+    .tab {
+      padding:6px 4px;          /* gọn lại */
+      margin-bottom:6px;
+      border:2px solid var(--blue);
+      border-radius:12px;
+      text-align:center;
+      cursor:pointer;
+      font-size:11px;           /* chữ nhỏ hơn */
+      color:white;
+      background-color:#111;
+      white-space:nowrap;       /* không xuống dòng */
+      overflow:hidden;          /* cắt chữ tràn */
+      text-overflow:ellipsis;   /* hiển thị "..." */
+    }
+    .tab.active, .tab:hover {
+      background-color:rgba(0,191,255,0.3);
+    }
+
+    /* Main */
+    .main {
+      flex:1;
+      padding:12px;
+      display:flex;
+      flex-direction:column;
+      overflow-y:auto;
+      user-select:none;
+      border-left:2px solid var(--blue);
+    }
+    .content {display:none;flex-direction:column;gap:8px;color:white;}
+    .content.active {display:flex;}
+    .content h2 {margin:0 0 8px;color:var(--blue);font-weight:700;font-size:16px;}
+
+    .feature {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      font-size:13px;
+      padding:4px 0;
+    }
+
+    .toggle-btn {
+      background-color:black;
+      border:2px solid gold;
+      border-radius:16px;
+      padding:4px 14px;
+      color:white;
+      cursor:pointer;
+      font-weight:600;
+      box-shadow:0 0 6px gold;
+      font-size:12px;
+    }
+    .toggle-btn.active {
+      background-color:gold;
+      color:black;
+      animation:pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0%{transform:scale(1);box-shadow:0 0 6px gold;}
+      50%{transform:scale(1.05);box-shadow:0 0 14px gold;}
+      100%{transform:scale(1);box-shadow:0 0 6px gold;}
+    }
+
+    /* Mobile */
+    @media(max-width:600px){
+      .app{flex-direction:column;width:100%;height:calc(100vh - 70px);}
+      .sidebar{flex-direction:row;width:100%;height:auto;overflow-x:auto;overflow-y:hidden;border-right:none;border-bottom:2px solid var(--blue);}
+      .tab{flex:1;margin:0 4px;font-size:10px;padding:5px;}
+      .main{border-left:none;border-top:2px solid var(--blue);padding:10px;}
+      .content h2{font-size:14px;}
+      .feature{font-size:12px;}
+    }
+  </style>
+</head>
+<body>
+  <!-- Nền sao -->
+  <canvas id="stars"></canvas>
+
+  <!-- Hamburger -->
+  <div class="hamburger" onclick="toggleHamburgerMenu()">
+    <div></div><div></div><div></div>
+  </div>
+
+  <!-- Hamburger Menu -->
+  <div class="hamburger-menu" id="mainHamburgerMenu">
+    <button onclick="openInfo()">INFO</button>
+  </div>
+
+  <!-- App Setting -->
+  <div class="app" id="appSetting">
+    <div class="sidebar">
+      <div class="menu-title">𝓠丶𝓚𝓱𝓪́𝓷𝓱 ☃</div>
+      <div class="tab active" onclick="showTab('gaming')">GAMING🎮</div>
+      <div class="tab" onclick="showTab('booster')">BOOSTER🚀</div>
+      <div class="tab" onclick="showTab('optimize')">OPTIMIZE🎯</div>
+      <div class="tab" onclick="showTab('network')">NETWORK⚙️</div>
+      <div class="tab" onclick="showTab('dpi')">DPI☠️</div>
+    </div>
+    <div class="main">
+      <div id="gaming" class="content active">
+        <h2>GAMING</h2>
+        <div class="feature">Nhẹ Tâm <button class="toggle-btn" onclick="toggle(this)">OFF</button></div>
+        <div class="feature">Bám Đầu <button class="toggle-btn" onclick="toggle(this)">OFF</button></div>
+        <div class="feature">Aim Bot <button class="toggle-btn" onclick="toggle(this)">OFF</button></div>
+      </div>
+      <div id="booster" class="content">
+        <h2>BOOSTER</h2>
+        <div class="feature">CPU <button class="toggle-btn" onclick="toggle(this)">OFF</button></div>
+        <div class="feature">FPS <button class="toggle-btn" onclick="toggle(this)">OFF</button></div>
+        <div class="feature">SENSI <button class="toggle-btn" onclick="toggle(this)">OFF</button></div>
+      </div>
+      <div id="optimize" class="content">
+        <h2>OPTIMIZE</h2>
+        <div class="feature">Tâm Ảo <button class="toggle-btn" onclick="toggle(this)">OFF</button></div>
+        <div class="feature">No Recoil <button class="toggle-btn" onclick="toggle(this)">OFF</button></div>
+        <div class="feature">Auto Heal <button class="toggle-btn" onclick="toggle(this)">OFF</button></div>
+      </div>
+      <div id="network" class="content">
+        <h2>NETWORK</h2>
+        <div class="feature">WIFI <button class="toggle-btn" onclick="toggle(this)">OFF</button></div>
+        <div class="feature">PING <button class="toggle-btn" onclick="toggle(this)">OFF</button></div>
+        <div class="feature">TPS <button class="toggle-btn" onclick="toggle(this)">OFF</button></div>
+      </div>
+      <div id="dpi" class="content">
+        <h2>DPI</h2>
+        <input type="range" id="dpiRange" min="0" max="120" value="60" oninput="updateDPI(this.value)" />
+        <span id="dpiValue">60</span>
+        <div class="feature">Trợ năng <button class="toggle-btn" onclick="toggle(this)">OFF</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Info -->
+  <div class="hamburger-menu" id="infoMenu">
+    <button>Zalo: 0911398550</button>
+    <button>Discord</button>
+    <button onclick="window.open('https://www.facebook.com/share/1Z2LHtL9LD/?mibextid=wwXIfr','_blank')">Facebook</button>
+    <button onclick="window.open('https://www.tiktok.com/@khanhnguyenxz19','_blank')">Tiktok</button>
+    <button onclick="closeInfo()">← Back</button>
+  </div>
+
+<script>
+  function toggleHamburgerMenu(){
+    const menu=document.getElementById('mainHamburgerMenu');
+    menu.style.display=(menu.style.display==='flex')?'none':'flex';
+  }
+  function openInfo(){
+    document.getElementById('infoMenu').style.display='flex';
+    document.getElementById('mainHamburgerMenu').style.display='none';
+  }
+  function closeInfo(){
+    document.getElementById('infoMenu').style.display='none';
+  }
+  function showTab(tabName){
+    document.querySelectorAll('.tab').forEach(tab=>tab.classList.remove('active'));
+    document.querySelectorAll('.content').forEach(c=>c.classList.remove('active'));
+    document.querySelector(`.tab[onclick="showTab('${tabName}')"]`).classList.add('active');
+    document.getElementById(tabName).classList.add('active');
+  }
+  function toggle(button){
+    button.classList.toggle('active');
+    button.textContent=button.classList.contains('active')?'ON':'OFF';
+  }
+  function updateDPI(value){
+    document.getElementById('dpiValue').textContent=value;
+  }
+
+  // Nền sao
+  const canvas=document.getElementById("stars");
+  const ctx=canvas.getContext("2d");
+  let stars=[];
+  let numStars=120;
+  function resizeCanvas(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}
+  window.addEventListener("resize",resizeCanvas);resizeCanvas();
+  for(let i=0;i<numStars;i++){
+    stars.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,radius:Math.random()*1.5,dx:(Math.random()-0.5)*0.5,dy:(Math.random()-0.5)*0.5});
+  }
+  function animateStars(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle="white";
+    stars.forEach(star=>{
+      ctx.beginPath();
+      ctx.arc(star.x,star.y,star.radius,0,Math.PI*2);
+      ctx.fill();
+      star.x+=star.dx;star.y+=star.dy;
+      if(star.x<0||star.x>canvas.width)star.dx*=-1;
+      if(star.y<0||star.y>canvas.height)star.dy*=-1;
+    });
+    requestAnimationFrame(animateStars);
+  }
+  animateStars();
+</script>
+</body>
+</html>
